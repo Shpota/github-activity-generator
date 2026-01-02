@@ -125,19 +125,21 @@ To be able to execute the script you need to have **Python** and **Git** install
 **Optional dependency:**
 
 - `tqdm` - For enhanced progress bar (highly recommended but not required)
+
   ```sh
   pip install tqdm
   ```
+
   The script works without it, showing a simple text progress indicator instead.
 
 ## Troubleshooting
 
-#### I performed the script but my GitHub activity is still the same.
+### I performed the script but my GitHub activity is still the same
 
 It might take several minutes for GitHub to reindex your activity. Check
 if the repository has new commits and wait a couple of minutes.
 
-#### The changes are still not reflected after some time.
+### The changes are still not reflected after some time
 
 Are you using a private repository? If so, enable showing private contributions
 [following this guide](https://help.github.com/en/articles/publicizing-or-hiding-your-private-contributions-on-your-profile).
@@ -150,19 +152,19 @@ using the corresponding email.
 
 Check your local email settings with:
 
-```
+```sh
 git config --get user.email
 ```
 
 If it doesn't match with the one from GitHub reset it with
 
-```
+```sh
 git config --global user.email "user@example.com"
 ```
 
 Create a new repository and rerun the script.
 
-#### There are errors in the logs of the script.
+### There are errors in the logs of the script
 
 Maybe you tried to use an existing repository. If so, make sure you are using
 a new one which is _not initialized_.
