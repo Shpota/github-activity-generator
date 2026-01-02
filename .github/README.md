@@ -4,9 +4,9 @@ GitHub Activity Generator [![Gitter](https://badges.gitter.im/github-activity-ge
 A script that helps you *instantly* generate a beautiful GitHub Contributions Graph
 for the last year.
 
-## ⚠ Disclaimer
-
-This script is for educational purposes and demonstrating GitHub mechanics. It should not be used to misrepresent professional contributions or coding activity.
+> [!IMPORTANT] 
+>
+> This script is for educational purposes and demonstrating GitHub mechanics. It should not be used to misrepresent professional contributions or coding activity.
 
 ## Check my other projects
 
@@ -34,7 +34,8 @@ and execute it passing the link on the created repository
 python contribute.py --repository=git@github.com:user/repo.git
 ```
 Now you have a repository with lots of changes in your GitHub account.
-Note: it takes several minutes for GitHub to reindex your activity.
+> [!NOTE]
+> Note: it takes several minutes for GitHub to reindex your activity.
 
 ### Multithreading Support
 The script now uses **multithreading** to generate commits in parallel, making it **2-4x faster**!
@@ -51,7 +52,8 @@ Watch your commits being generated in real-time with a beautiful progress bar
 Creating commits: 45%|████████████▌        | 452/1000 [00:23<00:28, 19.45commit/s]
 ```
 
-**Note:** The progress bar requires `tqdm` (optional dependency). Install it for the best experience:
+> [!NOTE]
+> The progress bar requires `tqdm` (optional dependency). Install it for the best experience:
 ```sh
 pip install tqdm
 # OR
