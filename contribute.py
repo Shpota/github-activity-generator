@@ -74,14 +74,14 @@ def main(def_args=sys.argv[1:]):
     errors = []  # Collect errors for reporting at the end
     successful_commits = 0
 
-    if TQDM_AVAILABLE:
-        # Use tqdm progress bar
-        with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            futures = [
-                executor.submit(contribute, commit_time)
-                for commit_time in commits_to_make
-            ]
+    # Submit all commits to thread pool executor
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = [
+            executor.submit(contribute, commit_time) for commit_time in commits_to_make
+        ]
 
+        if TQDM_AVAILABLE:
+            # Use tqdm progress bar
             with tqdm(
                 total=total_commits, desc="Creating commits", unit="commit"
             ) as pbar:
@@ -93,15 +93,9 @@ def main(def_args=sys.argv[1:]):
                     except Exception as e:
                         errors.append(str(e))
                         pbar.update(1)  # Update progress bar even on error
-    else:
-        # Fallback to simple progress indicator
-        completed = 0
-        with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            futures = [
-                executor.submit(contribute, commit_time)
-                for commit_time in commits_to_make
-            ]
-
+        else:
+            # Fallback to simple progress indicator
+            completed = 0
             for future in as_completed(futures):
                 try:
                     future.result()
@@ -122,7 +116,7 @@ def main(def_args=sys.argv[1:]):
                         end="",
                         flush=True,
                     )
-        print()  # New line after progress
+            print()  # New line after progress
 
     # Report results
     print("\n" + "=" * 60)
