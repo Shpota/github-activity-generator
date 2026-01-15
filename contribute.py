@@ -9,13 +9,16 @@ from subprocess import Popen
 from threading import Lock
 
 # Try to import tqdm for progress bar, fallback to simple progress if not available
+_TQDM_WARNING = None
 try:
     from tqdm import tqdm
 
     TQDM_AVAILABLE = True
 except ImportError:
     TQDM_AVAILABLE = False
-    print("Note: Install 'tqdm' for a better progress bar experience: pip install tqdm")
+    _TQDM_WARNING = (
+        "Note: Install 'tqdm' for a better progress bar experience: pip install tqdm"
+    )
 
 # Global lock for git operations to ensure thread-safety
 # Git's index and commit operations must be serialized as they cannot be safely
@@ -24,7 +27,14 @@ except ImportError:
 git_lock = Lock()
 
 
+def _print_tqdm_warning():
+    """Print a notice about installing tqdm, when appropriate."""
+    if _TQDM_WARNING:
+        print(_TQDM_WARNING)
+
+
 def main(def_args=sys.argv[1:]):
+    _print_tqdm_warning()
     args = arguments(def_args)
     curr_date = datetime.now()
     directory = "repository-" + curr_date.strftime("%Y-%m-%d-%H-%M-%S")
