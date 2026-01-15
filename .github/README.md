@@ -63,7 +63,7 @@ Creating commits: 45%|████████████▌        | 452/1000 
 ```
 
 > [!NOTE]
-> The progress bar requires `tqdm` (optional dependency). Install it for the best experience:
+> **Enhanced progress bar** requires `tqdm` (optional dependency). Install it for the best experience:
 
 ```sh
 pip install tqdm
@@ -71,7 +71,7 @@ pip install tqdm
 pip install -r requirements.txt
 ```
 
-**Without tqdm:** The script works perfectly fine without it! Fallback to simple progress indicator instead
+**Without tqdm:** The script works perfectly fine! A basic progress indicator is used as a fallback.
 
 ### Performance Characteristics
 
