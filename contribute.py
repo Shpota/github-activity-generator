@@ -71,6 +71,8 @@ def main(def_args=sys.argv[1:]):
 
     # Use multithreading to process commits
     max_workers = args.max_threads
+    errors = []  # Collect errors for reporting at the end
+    successful_commits = 0
 
     if TQDM_AVAILABLE:
         # Use tqdm progress bar
@@ -86,9 +88,11 @@ def main(def_args=sys.argv[1:]):
                 for future in as_completed(futures):
                     try:
                         future.result()
+                        successful_commits += 1
                         pbar.update(1)
                     except Exception as e:
-                        print(f"\nError creating commit: {e}")
+                        errors.append(str(e))
+                        pbar.update(1)  # Update progress bar even on error
     else:
         # Fallback to simple progress indicator
         completed = 0
@@ -101,6 +105,7 @@ def main(def_args=sys.argv[1:]):
             for future in as_completed(futures):
                 try:
                     future.result()
+                    successful_commits += 1
                     completed += 1
                     progress = (completed / total_commits) * 100
                     print(
@@ -109,8 +114,30 @@ def main(def_args=sys.argv[1:]):
                         flush=True,
                     )
                 except Exception as e:
-                    print(f"\nError creating commit: {e}")
+                    errors.append(str(e))
+                    completed += 1
+                    progress = (completed / total_commits) * 100
+                    print(
+                        f"\rProgress: {completed}/{total_commits} commits ({progress:.1f}%)",
+                        end="",
+                        flush=True,
+                    )
         print()  # New line after progress
+
+    # Report results
+    print("\n" + "=" * 60)
+    if errors:
+        print(f"\x1b[6;30;43mWarning: {len(errors)} commit(s) failed\x1b[0m")
+        print(f"Successful commits: {successful_commits}/{total_commits}")
+        print("\nFailed commit errors:")
+        for i, error in enumerate(errors[:10], 1):  # Show first 10 errors
+            print(f"  {i}. {error}")
+        if len(errors) > 10:
+            print(f"  ... and {len(errors) - 10} more error(s)")
+        print("=" * 60)
+    else:
+        print(f"All {successful_commits} commits created successfully!")
+        print("=" * 60)
 
     if repository is not None:
         print("\nPushing to remote repository...")
@@ -118,7 +145,14 @@ def main(def_args=sys.argv[1:]):
         run(["git", "branch", "-M", "main"])
         run(["git", "push", "-u", "origin", "main"])
 
-    print("\nRepository generation " + "\x1b[6;30;42mcompleted successfully\x1b[0m!")
+    if errors:
+        print("\nRepository generation " + "\x1b[6;30;43mcompleted with errors\x1b[0m")
+        print("Consider re-running the script or checking the errors above.")
+        sys.exit(1)  # Exit with error code
+    else:
+        print(
+            "\nRepository generation " + "\x1b[6;30;42mcompleted successfully\x1b[0m!"
+        )
 
 
 def contribute(date):
