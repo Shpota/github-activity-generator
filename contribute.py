@@ -80,7 +80,7 @@ def main(def_args=sys.argv[1:]):
                 for commit_time in commits_to_make
             ]
 
-            with tqdm(  # type: ignore[misc]
+            with tqdm(
                 total=total_commits, desc="Creating commits", unit="commit"
             ) as pbar:
                 for future in as_completed(futures):
