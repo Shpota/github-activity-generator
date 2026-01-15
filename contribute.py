@@ -285,7 +285,7 @@ def arguments(argsval):
         days.""",
     )
     parser.add_argument(
-        "-t",
+        "-mt",
         "--max_threads",
         type=int,
         default=4,
