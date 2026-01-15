@@ -67,7 +67,7 @@ def main(def_args=sys.argv[1:]):
     print(f"\nGenerating {total_commits} commits...")
 
     # Use multithreading to process commits
-    max_workers = args.threads if hasattr(args, "threads") else args.max_threads
+    max_workers = args.max_threads
 
     if TQDM_AVAILABLE:
         # Use tqdm progress bar
