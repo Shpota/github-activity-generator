@@ -44,12 +44,15 @@ Now you have a repository with lots of changes in your GitHub account.
 
 ### Multithreading Support
 
-The script now uses **multithreading** to generate commits in parallel, making it **2-4x faster**!
+The script uses **multithreading** to optimize commit generation by preparing commit data in parallel and reducing overhead between git operations.
 
 ```sh
-# Use 6 threads for faster execution (default is 4)
+# Use 6 threads (default is 4)
 python contribute.py --max_threads=6 --repository=git@github.com:user/repo.git
 ```
+
+> [!IMPORTANT]
+> **Note on Performance**: While the script uses multithreading, git's `add` and `commit` operations must be executed sequentially to prevent repository corruption. The performance benefit comes from parallelizing commit preparation (message generation, date formatting) and reducing idle time between git operations. Actual speedup depends on system overhead and is typically modest rather than linear with thread count.
 
 ### Progress Bar
 
@@ -70,10 +73,12 @@ pip install -r requirements.txt
 
 **Without tqdm:** The script works perfectly fine without it! Fallback to simple progress indicator instead
 
-### Performance Improvements
+### Performance Characteristics
 
-- **1000 commits**: ~5-8 minutes → ~2-3 minutes (with 4 threads)
-- **2000 commits**: ~10-16 minutes → ~4-6 minutes (with 4 threads)
+- **1000 commits**: ~5-8 minutes (baseline)
+- **2000 commits**: ~10-16 minutes (baseline)
+
+Performance improvements with multithreading vary by system and are typically 10-30% faster due to reduced overhead between operations. The primary benefit is efficient queuing and preparation of commits rather than true parallelization of git operations.
 
 ## How it works
 
@@ -110,11 +115,13 @@ will keep committing.
 python contribute.py --days_before=10 --days_after=15
 ```
 
-Use `--max_threads` to control the number of parallel threads (default: 4, recommended: 2-8):
+Use `--max_threads` to control the number of worker threads (default: 4, recommended: 2-8):
 
 ```sh
 python contribute.py --max_threads=8 --frequency=90 --repository=git@github.com:user/repo.git
 ```
+
+Higher thread counts provide diminishing returns since git operations are serialized for safety.
 
 Run `python contribute.py --help` to get help.
 

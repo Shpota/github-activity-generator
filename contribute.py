@@ -17,7 +17,10 @@ except ImportError:
     TQDM_AVAILABLE = False
     print("Note: Install 'tqdm' for a better progress bar experience: pip install tqdm")
 
-# Global lock for git operations to avoid conflicts
+# Global lock for git operations to ensure thread-safety
+# Git's index and commit operations must be serialized as they cannot be safely
+# interleaved. While threads can prepare commit data in parallel, the actual
+# git add/commit operations are executed sequentially to prevent corruption.
 git_lock = Lock()
 
 
@@ -119,20 +122,31 @@ def main(def_args=sys.argv[1:]):
 
 
 def contribute(date):
-    """Create a single commit with thread-safe git operations"""
-    # Write to file (thread-safe as each write appends)
+    """Create a single commit with thread-safe git operations
+
+    Note: While this function is called from multiple threads, the actual git
+    operations (add and commit) are serialized using git_lock. This is necessary
+    because git's index and commit operations cannot be safely interleaved.
+    The parallelization benefit comes from preparing multiple commits concurrently
+    in the thread pool queue, reducing overhead between git operations.
+    """
+    # Prepare commit data (can happen in parallel across threads)
+    commit_message = message(date)
+    formatted_date = date.strftime('"%Y-%m-%d %H:%M:%S"')
+
+    # Serialize git operations - these cannot be safely parallelized
     with git_lock:
         with open(os.path.join(os.getcwd(), "README.md"), "a") as file:
-            file.write(message(date) + "\n\n")
+            file.write(commit_message + "\n\n")
         run(["git", "add", "."])
         run(
             [
                 "git",
                 "commit",
                 "-m",
-                '"%s"' % message(date),
+                '"%s"' % commit_message,
                 "--date",
-                date.strftime('"%Y-%m-%d %H:%M:%S"'),
+                formatted_date,
             ]
         )
 
