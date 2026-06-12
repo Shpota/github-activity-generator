@@ -27,6 +27,11 @@ def main(def_args=sys.argv[1:]):
     days_after = args.days_after
     if days_after < 0:
         sys.exit('days_after must not be negative')
+    if os.path.exists(directory):
+        sys.exit(
+            f"Directory '{directory}' already exists. "
+            "Please remove it or choose a different repository name."
+    )
     os.mkdir(directory)
     os.chdir(directory)
     run(['git', 'init', '-b', 'main'])
